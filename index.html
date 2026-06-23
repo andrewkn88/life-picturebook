@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 인생 그림책 만들기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: linear-gradient(135deg, #f7efe5, #eaf4ef);
+      color: #2c2c2c;
+    }
+    header {
+      background: #6f8f72;
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 34px; }
+    header p { margin: 10px 0 0; font-size: 18px; }
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 18px 40px;
+    }
+    .card {
+      background: rgba(255,255,255,0.94);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    h2 { margin-top: 0; color: #49634b; font-size: 26px; }
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 16px 0 8px;
+      font-size: 18px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      border: 1px solid #cfcfcf;
+      border-radius: 12px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .primary { background: #6f8f72; color: white; }
+    .secondary { background: #e4ddcf; color: #333; }
+    .danger { background: #b86b5d; color: white; }
+    .small { padding: 9px 12px; font-size: 14px; }
+    .result-page {
+      border: 1px solid #ddd;
+      border-radius: 16px;
+      padding: 18px;
+      margin: 16px 0;
+      background: #fffdf8;
+    }
+    .result-page h3 {
+      margin: 0 0 12px;
+      color: #5c765e;
+      font-size: 22px;
+    }
+    .prompt-box, .essay-box {
+      background: #f5f7f3;
+      border-left: 5px solid #6f8f72;
+      padding: 14px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+    .essay-box { background: #fff7ec; border-left-color: #d99a54; }
+    .guide { line-height: 1.8; font-size: 17px; }
+    .muted { color: #666; font-size: 15px; }
+    .pill {
+      display: inline-block;
+      background: #eff5ee;
+      color: #49634b;
+      border-radius: 999px;
+      padding: 6px 12px;
+      margin: 4px 4px 4px 0;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #666;
+      font-size: 14px;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 28px; }
+    }
+    @media print {
+      body { background: white; }
+      .input-card, .btn-row, footer { display: none; }
+      .card { box-shadow: none; border: none; }
+      .result-page { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📖 AI 인생 그림책 만들기</h1>
+    <p>육하원칙으로 입력하면 5개의 장면, 이미지 프롬프트, 5줄 에세이를 만들어 줍니다.</p>
+  </header>
+
+  <main>
+    <section class="card guide">
+      <h2>사용 방법</h2>
+      <p>
+        ① 아래 질문에 답합니다. ② <b>그림책 만들기</b>를 누릅니다.
+        ③ 생성된 <b>이미지 프롬프트</b>는 ChatGPT 이미지 생성에 붙여 넣고,
+        ④ 글과 이미지는 Canva에 옮겨 그림책으로 꾸밉니다.
+      </p>
+      <span class="pill">노트북 수업용</span>
+      <span class="pill">60세 이상 대상</span>
+      <span class="pill">Canva 연동용</span>
+      <span class="pill">TXT 다운로드 가능</span>
+    </section>
+
+    <section class="card input-card">
+      <h2>1. 내 인생에서 기억에 남는 장면 입력하기</h2>
+
+      <div class="grid">
+        <div>
+          <label for="when">언제 있었던 일인가요?</label>
+          <input id="when" placeholder="예) 1978년 가을, 초등학교 운동회 날" />
+        </div>
+        <div>
+          <label for="where">어디에서 있었나요?</label>
+          <input id="where" placeholder="예) 고향 마을 초등학교 운동장" />
+        </div>
+      </div>
+
+      <label for="who">누가 함께 있었나요?</label>
+      <input id="who" placeholder="예) 어린 나, 아버지, 어머니, 친구들" />
+
+      <label for="what">무슨 일이 있었나요?</label>
+      <textarea id="what" placeholder="예) 달리기에서 넘어졌지만 아버지가 손을 잡아 일으켜 주셨다."></textarea>
+
+      <label for="why">왜 기억에 남나요?</label>
+      <textarea id="why" placeholder="예) 평소 말이 없던 아버지의 따뜻한 마음을 처음 느꼈기 때문이다."></textarea>
+
+      <label for="how">그때 분위기와 감정은 어땠나요?</label>
+      <textarea id="how" placeholder="예) 쌀쌀한 가을 바람, 부끄러움, 눈물, 따뜻함, 고마움"></textarea>
+
+      <div class="grid">
+        <div>
+          <label for="style">그림 스타일</label>
+          <select id="style">
+            <option>따뜻한 수채화 그림책 스타일</option>
+            <option>부드러운 연필 스케치와 파스텔 색감</option>
+            <option>한국적인 감성의 동화책 일러스트</option>
+            <option>따뜻한 클레이메이션 그림책 스타일</option>
+            <option>차분한 회고록 삽화 스타일</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">글 분위기</label>
+          <select id="tone">
+            <option>따뜻하고 감동적인 분위기</option>
+            <option>잔잔하고 담담한 분위기</option>
+            <option>그리움이 느껴지는 분위기</option>
+            <option>가족에게 들려주는 편지 같은 분위기</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" onclick="generateBook()">📖 그림책 만들기</button>
+        <button class="secondary" onclick="fillExample()">예시 입력</button>
+        <button class="danger" onclick="clearAll()">초기화</button>
+      </div>
+    </section>
+
+    <section class="card" id="outputCard" style="display:none;">
+      <h2>2. 생성 결과</h2>
+      <p class="muted">각 이미지 프롬프트를 복사해서 ChatGPT 이미지 생성에 넣고, 에세이는 Canva 페이지의 글로 사용하세요.</p>
+
+      <div class="btn-row">
+        <button class="primary" onclick="copyAll()">전체 결과 복사</button>
+        <button class="primary" onclick="downloadAllText()">📥 프롬프트+에세이 TXT 다운로드</button>
+        <button class="secondary" onclick="window.print()">PDF로 저장 / 인쇄</button>
+      </div>
+
+      <div id="result"></div>
+    </section>
+  </main>
+
+  <footer>
+    AI 인생 그림책 만들기 앱 · ChatGPT + Canva 수업용
+  </footer>
+
+  <script>
+    function getValue(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function safe(value, fallback) {
+      return value || fallback;
+    }
+
+    function makeEssayLines(scene, data) {
+      const tone = data.tone;
+      const lines = {
+        1: [
+          `${data.when}, ${data.where}에는 오래된 기억 하나가 조용히 남아 있습니다.`,
+          `${data.who}의 모습이 지금도 눈앞에 떠오릅니다.`,
+          `그날의 시작은 평범했지만 마음속에는 특별한 떨림이 있었습니다.`,
+          `작은 장면 하나가 훗날 긴 이야기가 될 줄은 몰랐습니다.`,
+          `그 기억은 지금도 ${tone}로 내 마음에 머물러 있습니다.`
+        ],
+        2: [
+          `그날 ${data.what}`,
+          `나는 그 순간의 소리와 표정, 주변의 공기를 아직도 기억합니다.`,
+          `시간은 천천히 흐르는 것 같았고 마음은 말없이 흔들렸습니다.`,
+          `${data.who}와 함께했던 그 장면은 쉽게 사라지지 않았습니다.`,
+          `삶의 한가운데에서 오래 남을 순간이 만들어지고 있었습니다.`
+        ],
+        3: [
+          `그때 나는 ${data.how}을 느꼈습니다.`,
+          `말로 다 표현하기 어려운 감정이 가슴 안에 차올랐습니다.`,
+          `누군가의 눈빛, 손길, 한마디가 오래도록 마음에 남았습니다.`,
+          `그 순간은 내게 사람과 삶의 의미를 다시 생각하게 했습니다.`,
+          `작은 기억은 점점 깊은 울림이 되었습니다.`
+        ],
+        4: [
+          `그 일이 기억에 남는 이유는 ${data.why}`,
+          `돌아보면 그 장면은 단순한 하루가 아니었습니다.`,
+          `그 안에는 사랑, 고마움, 미안함, 그리고 시간이 담겨 있었습니다.`,
+          `나는 그날 이후 조금 다른 사람이 되었는지도 모릅니다.`,
+          `인생은 때때로 한 장면으로 오래 기억됩니다.`
+        ],
+        5: [
+          `세월이 흘렀지만 그 장면은 아직도 내 안에 살아 있습니다.`,
+          `${data.where}의 풍경과 ${data.who}의 모습이 가끔씩 떠오릅니다.`,
+          `그 기억은 힘든 날에도 나를 조용히 붙잡아 줍니다.`,
+          `나는 이제 그 순간을 글과 그림으로 남기려 합니다.`,
+          `이 이야기가 누군가에게도 따뜻한 기억이 되기를 바랍니다.`
+        ]
+      };
+      return lines[scene].join("\n");
+    }
+
+    function makePrompt(scene, data) {
+      const base = `${data.style}, Korean life story picture book, warm emotional atmosphere, consistent characters, soft natural light, detailed background, no text in image`;
+      const prompts = {
+        1: `${data.when}, ${data.where}, ${data.who}, beginning of a meaningful memory, ${data.how}, ${base}`,
+        2: `${data.what}, ${data.where}, ${data.who}, important life moment unfolding, realistic Korean setting, ${base}`,
+        3: `Close emotional moment, ${data.who}, facial expressions showing ${data.how}, quiet and touching scene, ${base}`,
+        4: `The reason this memory stayed: ${data.why}, symbolic emotional scene, warm nostalgic mood, ${base}`,
+        5: `Present-day reflection on the memory, older person looking back on ${data.when}, memory of ${data.where} and ${data.who}, hopeful ending, ${base}`
+      };
+      return prompts[scene];
+    }
+
+    function generateBook() {
+      const data = {
+        when: safe(getValue("when"), "어느 오래된 날"),
+        where: safe(getValue("where"), "마음속에 남아 있는 장소"),
+        who: safe(getValue("who"), "나와 소중한 사람들"),
+        what: safe(getValue("what"), "잊을 수 없는 일이 있었다."),
+        why: safe(getValue("why"), "그 순간이 내 마음에 깊이 남았기 때문이다."),
+        how: safe(getValue("how"), "따뜻함과 그리움"),
+        style: getValue("style"),
+        tone: getValue("tone")
+      };
+
+      const titles = [
+        "기억의 문이 열리다",
+        "그날의 장면",
+        "마음에 남은 순간",
+        "잊히지 않는 이유",
+        "지금도 이어지는 기억"
+      ];
+
+      let html = `
+        <div class="result-page">
+          <h3>표지 제목</h3>
+          <div class="essay-box">내 인생에서 오래 남은 한 장면</div>
+        </div>
+      `;
+
+      for (let i = 1; i <= 5; i++) {
+        const prompt = makePrompt(i, data);
+        const essay = makeEssayLines(i, data);
+        html += `
+          <div class="result-page">
+            <h3>${i}장. ${titles[i-1]}</h3>
+            <p><b>이미지 생성 프롬프트</b></p>
+            <div class="prompt-box" id="prompt${i}">${prompt}</div>
+            <div class="btn-row">
+              <button class="small secondary" onclick="copyText('prompt${i}')">프롬프트 복사</button>
+            </div>
+            <p><b>5줄 에세이</b></p>
+            <div class="essay-box" id="essay${i}">${essay}</div>
+            <div class="btn-row">
+              <button class="small secondary" onclick="copyText('essay${i}')">에세이 복사</button>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="result-page">
+          <h3>Canva 제작 순서</h3>
+          <div class="essay-box">1. Canva 접속 → 디자인 만들기 → 프레젠테이션 또는 A4 문서 선택
+2. 표지 1장 + 본문 5장 + 작가의 말 1장 구성
+3. 각 페이지에 이미지 1장과 에세이 5줄 배치
+4. 공유 → 다운로드 → PDF로 저장</div>
+        </div>
+      `;
+
+      document.getElementById("result").innerHTML = html;
+      document.getElementById("outputCard").style.display = "block";
+      document.getElementById("outputCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("복사되었습니다.");
+      });
+    }
+
+    function copyAll() {
+      const text = document.getElementById("result").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("전체 결과가 복사되었습니다.");
+      });
+    }
+
+    function downloadAllText() {
+      const result = document.getElementById("result");
+      if (!result || !result.innerText.trim()) {
+        alert("먼저 그림책 만들기를 눌러 결과를 생성하세요.");
+        return;
+      }
+
+      const title = "AI 인생 그림책 만들기 - 프롬프트와 에세이";
+      let content = title + "\n";
+      content += "=".repeat(title.length) + "\n\n";
+      content += "이 파일은 Canva 그림책 제작을 위해 생성된 5개의 이미지 프롬프트와 5개의 에세이입니다.\n\n";
+      content += result.innerText;
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+
+      a.href = url;
+      a.download = `ai_life_picturebook_prompts_essays_${yyyy}${mm}${dd}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function fillExample() {
+      document.getElementById("when").value = "1985년 봄, 대학 입학을 앞둔 날";
+      document.getElementById("where").value = "안동 고향집 마당";
+      document.getElementById("who").value = "어머니와 나";
+      document.getElementById("what").value = "어머니가 말없이 밥상을 차려 주셨고, 나는 고향을 떠날 준비를 하고 있었다.";
+      document.getElementById("why").value = "그 밥상이 어머니가 표현한 사랑이라는 것을 훗날 깨달았기 때문이다.";
+      document.getElementById("how").value = "조용하고 먹먹했지만 따뜻한 분위기";
+    }
+
+    function clearAll() {
+      ["when","where","who","what","why","how"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("result").innerHTML = "";
+      document.getElementById("outputCard").style.display = "none";
+    }
+  </script>
+</body>
+</html>
